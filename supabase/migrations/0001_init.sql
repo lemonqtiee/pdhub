@@ -162,3 +162,7 @@ grant usage on schema public to authenticated;
 grant select on public.profiles to authenticated;
 grant select, insert, update, delete on public.officers, public.class_meetings, public.deployments to authenticated;
 grant select, insert on public.txns to authenticated;
+
+-- The server (service role) needs table access too. It skips row-level security but not these grants.
+grant usage on schema public to service_role;
+grant all on public.profiles, public.officers, public.class_meetings, public.deployments, public.txns to service_role;

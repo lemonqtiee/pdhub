@@ -29,5 +29,9 @@ export async function POST(req: NextRequest) {
     const taken = /already|registered|exists/i.test(error.message);
     return Response.json({ error: taken ? "Someone with that email already has a login." : error.message }, { status: taken ? 409 : 400 });
   }
+  // The profile is created by a database trigger that runs before app_metadata is attached,
+  // so set the role explicitly instead of relying on it.
+  const upd = await supabaseAdmin().from("profiles").update({ role: b.role, name }).eq("id", data.user.id);
+  if (upd.error) return Response.json({ error: `The login was created but its role could not be set: ${upd.error.message}` }, { status: 500 });
   return Response.json({ id: data.user.id });
 }
