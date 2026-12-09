@@ -11,5 +11,7 @@ export async function requireAdmin(): Promise<SessionUser | Response> {
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
   if (user.role !== "admin") return Response.json({ error: "Only admins can manage members." }, { status: 403 });
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY)
+    return Response.json({ error: "Members is not set up yet: the server is missing SUPABASE_SERVICE_ROLE_KEY. Add it to .env.local (or Vercel) and restart." }, { status: 503 });
   return user;
 }

@@ -151,4 +151,14 @@ create policy txns_insert on public.txns for insert to authenticated with check 
 
 -- Signed-out visitors get nothing at all.
 revoke all on public.profiles, public.officers, public.class_meetings, public.deployments, public.txns from anon;
-revoke execute on function public.replace_schedule(bigint, text, jsonb) from anon;
+revoke execute on function public.replace_schedule(bigint, text, jsonb) from public, anon;
+grant execute on function public.replace_schedule(bigint, text, jsonb) to authenticated;
+
+-- Exact permissions for signed-in users. Row-level security above then decides which rows they can touch.
+-- (New Supabase projects do not grant these automatically, and the defaults they do hand out
+-- include TRUNCATE, which would skip row-level security, so everything is reset first.)
+revoke all on public.profiles, public.officers, public.class_meetings, public.deployments, public.txns from authenticated;
+grant usage on schema public to authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.officers, public.class_meetings, public.deployments to authenticated;
+grant select, insert on public.txns to authenticated;
