@@ -45,6 +45,7 @@ src/lib/availability  overlap rule that decides who is free (tested)
 src/lib/finance       balances and entry validation (tested)
 src/lib/access        which role can open which screen
 src/lib/seed          sample data
+src/lib/cor/          COR reader (parser, PDF text extraction, tests)
 ```
 
 `DemoProvider` (sample data) and `DbProvider` (Supabase) both implement the same interface in `components/context.ts`, so the screens do not care which one is active.
@@ -52,7 +53,7 @@ src/lib/seed          sample data
 ## Real logins and database (Supabase)
 
 1. Create a free project at supabase.com.
-2. **SQL Editor > New query**, paste all of `supabase/migrations/0001_init.sql` and run it. It creates the tables and the access rules.
+2. **SQL Editor > New query**, paste all of `supabase/migrations/0001_init.sql` and run it, then do the same with `supabase/migrations/0002_minutes_and_section.sql`. They create the tables and the access rules, then switch class times to minutes and add each officer's section.
    The first admin is `progdenofficial@gmail.com` (see `bootstrap_admin_email()` in that file; change it before running if needed).
 3. **Authentication > Sign In / Providers > Email**: turn **off** "Allow new users to sign up" and turn **off** "Confirm email". Only admins create logins.
 4. **Authentication > Users > Add user > Create new user**: add `progdenofficial@gmail.com` with a password and tick **Auto Confirm User**. This is the first admin login.
@@ -73,6 +74,16 @@ Admins can view finance entries but only the finance role can add them. Entries 
 
 With logins on, Google Drive works for any signed-in person, and only admins can run `/api/google/connect`. Add the deployed site's `/api/google/callback` address to the Google OAuth client before connecting Drive there.
 
+## Reading a COR
+
+On Officers, "Add from COR" and "Upload COR" send a Certificate of Registration PDF to `/api/cor/parse`, which reads it and shows a check screen. Nothing is saved until a person confirms it.
+
+- **What is read:** the student's name, program and year, section, the term, and every class meeting (days, start and end time, room), including half-hour classes and days like `TTh`, `MWF` and `S`.
+- **What is kept:** the name, program and section, the term label and the classes. The PDF is read in memory and discarded; it is never stored or logged. The student number, grades, fees and faculty names are ignored.
+- **Safety nets:** a name that does not match the selected officer is flagged, wrong or missing times are editable on the check screen, and a scanned PDF (no selectable text) falls back to adding classes by hand.
+- **Format:** tuned to the Tarlac State University COR layout. A different school's layout may need small changes in `src/lib/cor/parse.ts`; `src/lib/cor/fixture.json` is a sanitized copy of the layout used by the tests.
+- Only admins can use it when logins are on.
+
 ## Google Drive (Resources)
 
 Resources can show and edit a real Google Drive folder. Without Drive settings it shows labelled sample data.
@@ -91,7 +102,7 @@ Notes:
 
 1. **Prototype (done):** all four screens, role previews, tests for the schedule and money rules.
 2. **Real data and logins (built):** Supabase with email and password logins, roles, and row-level security. Google sign-in can replace passwords later once the Google app is published.
-3. **COR reading:** extract the text from the PDF, parse the schedule table with fixed rules, and keep the check screen so a person confirms every schedule. Needs one redacted sample COR. Scanned PDFs would need OCR. Keep only the parsed schedule if possible (Data Privacy Act).
+3. **COR reading (built):** see "Reading a COR". Scanned PDFs would still need OCR.
 4. **Resources on Google Drive:** connected (see above). Still to do: turn it on for the deployed site after logins, and a nightly backup copy to a separate account.
 5. **Finance extras:** categories, receipts, export, more accounts.
 

@@ -14,3 +14,18 @@ export const fa = (h: number) => `${h12(h)}${h < 12 ? "a" : "p"}`;
 
 export const windowLabel = (day: number, st: number, en: number) =>
   `${DAYS[day]} ${fs(st)} to ${fs(en)}`;
+
+/** Class times are stored as minutes after midnight, so 1:30 PM is 810. */
+export const DAY_START_MIN = DAY_START * 60;
+export const DAY_END_MIN = DAY_END * 60;
+const mm = (m: number) => String(m % 60).padStart(2, "0");
+/** 810 -> "1:30 PM" */
+export const fmtMin = (m: number) => `${h12(Math.floor(m / 60))}:${mm(m)} ${m < 720 || m >= 1440 ? "AM" : "PM"}`;
+/** 810 -> "1:30p", 840 -> "2p" */
+export const faMin = (m: number) => `${h12(Math.floor(m / 60))}${m % 60 ? ":" + mm(m) : ""}${m < 720 || m >= 1440 ? "a" : "p"}`;
+/** Whole-hour selector values for half-hour steps between two hours, e.g. 6 to 22. */
+export const halfHours = (fromHour: number, toHour: number) => {
+  const out: number[] = [];
+  for (let m = fromHour * 60; m <= toHour * 60; m += 30) out.push(m);
+  return out;
+};

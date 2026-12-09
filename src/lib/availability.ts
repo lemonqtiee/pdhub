@@ -1,6 +1,6 @@
 import type { ClassMeeting, Officer } from "./types";
 
-/** Two time ranges overlap when each starts before the other ends. */
+/** Two time ranges overlap when each starts before the other ends. All times are minutes after midnight. */
 export const overlaps = (c: ClassMeeting, day: number, start: number, end: number) =>
   c.d === day && c.s < end && c.e > start;
 

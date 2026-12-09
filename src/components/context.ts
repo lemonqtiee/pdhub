@@ -6,7 +6,9 @@ import type { ClassMeeting, Deployment, DriveItem, Officer, Role, Txn } from "@/
 /** Result of a save: an error message to show, or null when it worked. */
 export type Saved = Promise<string | null>;
 
-export interface NewOfficer { name: string; role: string; program: string }
+export interface NewOfficer { name: string; role: string; program: string; section: string }
+/** Details read from a COR that may update an existing officer. */
+export interface OfficerDetails { name?: string; program?: string; section?: string }
 
 /**
  * Everything the screens read and change. Two implementations exist:
@@ -34,8 +36,10 @@ export interface AppState {
 
   officers: Officer[];
   addOfficer: (o: NewOfficer) => Saved;
+  /** Creates an officer and saves their schedule in one go (used when adding someone from their COR). */
+  importOfficer: (o: NewOfficer, label: string, classes: ClassMeeting[]) => Saved;
   deleteOfficer: (id: number) => Saved;
-  saveSchedule: (officerId: number, file: string, classes: ClassMeeting[]) => Saved;
+  saveSchedule: (officerId: number, label: string, classes: ClassMeeting[], details?: OfficerDetails) => Saved;
 
   txns: Txn[];
   addTxn: (t: Txn) => Saved;

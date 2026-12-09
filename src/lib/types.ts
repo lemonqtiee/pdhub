@@ -3,7 +3,7 @@ export type Role = "admin" | "officer" | "finance";
 export interface SessionUser { id: string; email: string; name: string; role: Role }
 export type AccountId = "cash" | "bank" | "gcash";
 
-/** A class meeting read from a COR. d = 0..5 (Mon..Sat), s/e = whole hours (24h clock). */
+/** A class meeting read from a COR. d = 0..5 (Mon..Sat). s and e are minutes after midnight (1:30 PM = 810). */
 export interface ClassMeeting {
   d: number;
   s: number;
@@ -16,7 +16,9 @@ export interface Officer {
   name: string;
   role: string;
   program: string;
-  /** File name of the uploaded COR, or null when none is on file. */
+  /** Class section from the COR, e.g. "WMA-3A". */
+  section: string;
+  /** What the schedule was read from (the term on the COR, or the file name), or null when none is on file. */
   cor: string | null;
   sched: ClassMeeting[];
 }

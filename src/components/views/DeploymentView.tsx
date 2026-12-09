@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { clash, isFree, overlaps, rank } from "@/lib/availability";
-import { DAYS, HOURS, fa, fmt, fs, windowLabel } from "@/lib/time";
+import { DAYS, DAY_END_MIN, DAY_START_MIN, HOURS, fa, faMin, fmt, fmtMin, fs, windowLabel } from "@/lib/time";
 import { useApp } from "../context";
 import { Icon } from "../Icon";
 import { Avatar, Empty, Field, PageHeader, Seg } from "../ui";
@@ -18,10 +18,10 @@ export function DeploymentView() {
 
   const w = windowLabel(day, st, en);
   const ev = event.trim() || "Event";
-  const free = (d: number, s: number, e: number) => officers.filter((o) => isFree(o, d, s, e)).length;
+  const free = (d: number, s: number, e: number) => officers.filter((o) => isFree(o, d, s * 60, e * 60)).length;
   const rows = officers
-    .map((o) => ({ o, free: isFree(o, day, st, en), hit: clash(o, day, st, en) }))
-    .sort((a, b) => rank(a.o, day, st, en) - rank(b.o, day, st, en));
+    .map((o) => ({ o, free: isFree(o, day, st * 60, en * 60), hit: clash(o, day, st * 60, en * 60) }))
+    .sort((a, b) => rank(a.o, day, st * 60, en * 60) - rank(b.o, day, st * 60, en * 60));
   const isDeployed = (oid: number) => roster.some((r) => r.oid === oid && r.w === w && r.ev === ev);
 
   const clickHour = (h: number) => {
@@ -76,10 +76,13 @@ export function DeploymentView() {
               {o.cor ? (
                 <div className="trk">
                   {win}
-                  {o.sched.filter((c) => c.d === day).map((c, i) => (
-                    <div key={i} className={`blk${overlaps(c, day, st, en) ? " hit" : ""}`} title={`${c.c}, ${fs(c.s)} to ${fs(c.e)}`}
-                      style={{ "--i": n, left: `${((c.s - 7) / 12) * 100}%`, width: `${((c.e - c.s) / 12) * 100}%` } as CSSProperties}>{c.c}</div>
-                  ))}
+                  {o.sched.filter((c) => c.d === day && c.e > DAY_START_MIN && c.s < DAY_END_MIN).map((c, i) => {
+                    const s = Math.max(c.s, DAY_START_MIN), e = Math.min(c.e, DAY_END_MIN), span = DAY_END_MIN - DAY_START_MIN;
+                    return (
+                      <div key={i} className={`blk${overlaps(c, day, st * 60, en * 60) ? " hit" : ""}`} title={`${c.c}, ${fmtMin(c.s)} to ${fmtMin(c.e)}`}
+                        style={{ "--i": n, left: `${((s - DAY_START_MIN) / span) * 100}%`, width: `${((e - s) / span) * 100}%` } as CSSProperties}>{c.c}</div>
+                    );
+                  })}
                 </div>
               ) : <div className="trk unk">No schedule on file</div>}
               <div className="bact">
@@ -89,7 +92,7 @@ export function DeploymentView() {
                     {isDeployed(o.id) && <Icon name="check" size={16} stroke={2.2} />}{isDeployed(o.id) ? "Deployed" : "Deploy"}
                   </button>
                 ) : hit ? (
-                  <><span className="why">In class</span><span className="fnt">{hit.c}, {fa(hit.s)} to {fa(hit.e)}</span></>
+                  <><span className="why">In class</span><span className="fnt">{hit.c}, {faMin(hit.s)} to {faMin(hit.e)}</span></>
                 ) : (
                   <><span className="fnt">Availability unknown</span><Link href="/officers" className="btn sm ghost" style={{ height: 28, padding: "0 6px", color: "var(--g2)" }}>Add COR</Link></>
                 )}

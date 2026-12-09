@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { windowLabel } from "@/lib/time";
 import type { AccountId, ClassMeeting, Deployment, Officer, SessionUser, Txn } from "@/lib/types";
-import { Ctx, type NewOfficer } from "./context";
+import { Ctx, type NewOfficer, type OfficerDetails } from "./context";
 import { useSampleFiles } from "./useSampleFiles";
 import { useToast } from "./useToast";
 
-interface OfficerRow { id: number; name: string; role_title: string; program: string; cor_file: string | null }
-interface MeetingRow { officer_id: number; day: number; start_hour: number; end_hour: number; subject: string }
+interface OfficerRow { id: number; name: string; role_title: string; program: string; section: string; cor_file: string | null }
+interface MeetingRow { officer_id: number; day: number; start_min: number; end_min: number; subject: string }
 interface DeployRow { id: number; event_name: string; day: number; start_hour: number; end_hour: number; officer_id: number }
 interface TxnRow { entry_date: string; description: string; type: Txn["type"]; account: AccountId | null; from_account: AccountId | null; to_account: AccountId | null; amount: number | string }
 
@@ -33,15 +33,15 @@ export function DbProvider({ user, children }: { user: SessionUser; children: Re
   const load = useCallback(async () => {
     if (role === "admin") {
       const [o, c, d] = await Promise.all([
-        sb.from("officers").select("id,name,role_title,program,cor_file").order("name"),
-        sb.from("class_meetings").select("officer_id,day,start_hour,end_hour,subject"),
+        sb.from("officers").select("id,name,role_title,program,section,cor_file").order("name"),
+        sb.from("class_meetings").select("officer_id,day,start_min,end_min,subject"),
         sb.from("deployments").select("id,event_name,day,start_hour,end_hour,officer_id").order("id"),
       ]);
       const err = o.error ?? c.error ?? d.error;
       if (err) { toast(`Could not load data: ${err.message}`); return; }
       const list: Officer[] = (o.data as OfficerRow[]).map((r) => ({
-        id: r.id, name: r.name, role: r.role_title, program: r.program, cor: r.cor_file,
-        sched: (c.data as MeetingRow[]).filter((m) => m.officer_id === r.id).map((m) => ({ d: m.day, s: m.start_hour, e: m.end_hour, c: m.subject })),
+        id: r.id, name: r.name, role: r.role_title, program: r.program, section: r.section, cor: r.cor_file,
+        sched: (c.data as MeetingRow[]).filter((m) => m.officer_id === r.id).map((m) => ({ d: m.day, s: m.start_min, e: m.end_min, c: m.subject })),
       }));
       setOfficers(list);
       setRoster((d.data as DeployRow[]).flatMap((r) => {
@@ -68,9 +68,30 @@ export function DbProvider({ user, children }: { user: SessionUser; children: Re
   }, [load]);
 
   const addOfficer = async (o: NewOfficer) => {
-    const { data, error } = await sb.from("officers").insert({ name: o.name, role_title: o.role, program: o.program }).select("id").single();
+    const { data, error } = await sb.from("officers").insert({ name: o.name, role_title: o.role, program: o.program, section: o.section }).select("id").single();
     if (error) return error.message;
-    setOfficers((cur) => [...cur, { id: data.id, name: o.name, role: o.role, program: o.program, cor: null, sched: [] }].sort((a, b) => a.name.localeCompare(b.name)));
+    setOfficers((cur) => [...cur, { id: data.id, name: o.name, role: o.role, program: o.program, section: o.section, cor: null, sched: [] }].sort((a, b) => a.name.localeCompare(b.name)));
+    return null;
+  };
+
+  const saveSchedule = async (officerId: number, label: string, classes: ClassMeeting[], details?: OfficerDetails) => {
+    const clean = classes.filter((c) => c.c.trim()).map((c) => ({ ...c }));
+    const { error } = await sb.rpc("replace_schedule", { p_officer: officerId, p_cor: label, p_classes: clean, p_details: details ?? null });
+    if (error) return error.message;
+    setOfficers((cur) => cur.map((o) => (o.id === officerId ? { ...o, ...details, cor: label, sched: clean } : o)));
+    return null;
+  };
+
+  const importOfficer = async (o: NewOfficer, label: string, classes: ClassMeeting[]) => {
+    const { data, error } = await sb.from("officers").insert({ name: o.name, role_title: o.role, program: o.program, section: o.section }).select("id").single();
+    if (error) return error.message;
+    const clean = classes.filter((c) => c.c.trim()).map((c) => ({ ...c }));
+    const res = await sb.rpc("replace_schedule", { p_officer: data.id, p_cor: label, p_classes: clean, p_details: null });
+    if (res.error) {
+      await sb.from("officers").delete().eq("id", data.id); // do not leave an officer with no schedule behind
+      return res.error.message;
+    }
+    setOfficers((cur) => [...cur, { id: data.id, name: o.name, role: o.role, program: o.program, section: o.section, cor: label, sched: clean }].sort((a, b) => a.name.localeCompare(b.name)));
     return null;
   };
 
@@ -79,14 +100,6 @@ export function DbProvider({ user, children }: { user: SessionUser; children: Re
     if (error) return error.message;
     setOfficers((cur) => cur.filter((o) => o.id !== id));
     setRoster((cur) => cur.filter((r) => r.oid !== id));
-    return null;
-  };
-
-  const saveSchedule = async (officerId: number, file: string, classes: ClassMeeting[]) => {
-    const clean = classes.filter((c) => c.c.trim()).map((c) => ({ ...c }));
-    const { error } = await sb.rpc("replace_schedule", { p_officer: officerId, p_cor: file, p_classes: clean });
-    if (error) return error.message;
-    setOfficers((cur) => cur.map((o) => (o.id === officerId ? { ...o, cor: file, sched: clean } : o)));
     return null;
   };
 
@@ -141,7 +154,7 @@ export function DbProvider({ user, children }: { user: SessionUser; children: Re
   return (
     <Ctx.Provider value={{
       mode: "live", ready, user: { name: user.name, email: user.email }, role, setRole: () => {}, signOut, toast, toastMsg,
-      ...files, officers, addOfficer, deleteOfficer, saveSchedule, txns, addTxn, roster, toggleDeploy, removeDeploy,
+      ...files, officers, addOfficer, importOfficer, deleteOfficer, saveSchedule, txns, addTxn, roster, toggleDeploy, removeDeploy,
     }}>
       {children}
     </Ctx.Provider>

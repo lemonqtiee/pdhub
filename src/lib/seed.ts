@@ -1,7 +1,7 @@
 import type { ClassMeeting, DriveItem, Officer, Txn } from "./types";
 
 const m = (rows: [number, number, number, string][]): ClassMeeting[] =>
-  rows.map(([d, s, e, c]) => ({ d, s, e, c }));
+  rows.map(([d, s, e, c]) => ({ d, s: s * 60, e: e * 60, c }));
 
 /** Sample schedules standing in for what the COR reader will extract. */
 export const SAMPLE_SCHEDULES: ClassMeeting[][] = [
@@ -12,7 +12,7 @@ export const SAMPLE_SCHEDULES: ClassMeeting[][] = [
 ];
 
 const off = (id: number, name: string, role: string, program: string, tpl: number, cor: string | null): Officer => ({
-  id, name, role, program, cor, sched: cor ? SAMPLE_SCHEDULES[tpl].map((c) => ({ ...c })) : [],
+  id, name, role, program, section: "", cor, sched: cor ? SAMPLE_SCHEDULES[tpl].map((c) => ({ ...c })) : [],
 });
 
 export const SEED_OFFICERS: Officer[] = [
