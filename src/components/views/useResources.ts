@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DriveItem } from "@/lib/types";
-import { useApp } from "../AppProvider";
+import { useApp } from "../context";
 
 export type Mode = "loading" | "demo" | "drive";
 export interface Crumb { id: string; name: string }

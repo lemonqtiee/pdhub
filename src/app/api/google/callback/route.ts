@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { NextRequest } from "next/server";
-import { connectEnabled } from "@/lib/drive";
+import { canConnect } from "@/lib/drive";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -14,7 +14,7 @@ const page = (title: string, body: string, status = 200) =>
 
 /** Google sends the person back here after they approve access. */
 export async function GET(req: NextRequest) {
-  if (!connectEnabled()) return page("Disabled", "<p>Connecting Drive is disabled on this site.</p>", 403);
+  if (!(await canConnect())) return page("Disabled", "<p>Connecting Drive is disabled on this site.</p>", 403);
   const q = req.nextUrl.searchParams;
   if (q.get("error")) return page("Not connected", `<p>Google said: ${esc(q.get("error")!)}. Open <a href="/api/google/connect">/api/google/connect</a> to try again.</p>`, 400);
   if (!q.get("code") || q.get("state") !== req.cookies.get("pd_oauth_state")?.value)

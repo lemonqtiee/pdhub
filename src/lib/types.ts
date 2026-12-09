@@ -1,4 +1,6 @@
 export type Role = "admin" | "officer" | "finance";
+
+export interface SessionUser { id: string; email: string; name: string; role: Role }
 export type AccountId = "cash" | "bank" | "gcash";
 
 /** A class meeting read from a COR. d = 0..5 (Mon..Sat), s/e = whole hours (24h clock). */
@@ -47,9 +49,15 @@ export interface Txn {
 }
 
 export interface Deployment {
+  /** Database id, present once saved. */
+  id?: number;
   oid: number;
   name: string;
   /** Human label of the window, e.g. "Tue 9 AM to 11 AM". */
   w: string;
   ev: string;
+  day: number;
+  /** Start and end hour of the window. */
+  st: number;
+  en: number;
 }

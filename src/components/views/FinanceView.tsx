@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ACCOUNTS, balance, buildTxn, peso } from "@/lib/finance";
 import type { AccountId, Txn, TxnType } from "@/lib/types";
-import { useApp } from "../AppProvider";
+import { useApp } from "../context";
 import { Icon } from "../Icon";
 import { Empty, Field, Seg } from "../ui";
 
@@ -28,6 +28,7 @@ export function FinanceView() {
   const [desc, setDesc] = useState("");
   const [amount, setAmount] = useState("");
   const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -63,11 +64,14 @@ export function FinanceView() {
     g.rows.push(t);
   });
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const r = buildTxn(txns, { type, desc, amount, acct, from, to }, new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }));
     if ("error" in r) { setErr(r.error); return; }
-    addTxn(r.txn);
+    setBusy(true);
+    const failed = await addTxn(r.txn);
+    setBusy(false);
+    if (failed) { setErr(failed); return; }
     toast(type === "transfer" ? "Transfer recorded" : type === "in" ? "Money in recorded" : "Money out recorded");
     setDesc(""); setAmount(""); setErr(""); setOpen(false);
   };
@@ -171,7 +175,7 @@ export function FinanceView() {
             </Field>
             {err && <p role="alert" className="note warn" style={{ margin: 0 }}>{err}</p>}
             <div style={{ display: "flex", gap: 8, marginTop: "auto" }}>
-              <button type="submit" className="btn pri" style={{ flex: 1 }}>{type === "transfer" ? "Record transfer" : type === "in" ? "Add money in" : "Add money out"}</button>
+              <button type="submit" className="btn pri" style={{ flex: 1 }} disabled={busy}>{type === "transfer" ? "Record transfer" : type === "in" ? "Add money in" : "Add money out"}</button>
               <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
             </div>
           </form>

@@ -1,6 +1,9 @@
-import { driveConfigured, driveEnabled } from "@/lib/drive";
+import { connection } from "next/server";
+import { driveAllowed, driveConfigured } from "@/lib/drive";
 
 /** Tells the Resources screen whether to show live Drive files or sample data. */
 export async function GET() {
-  return Response.json({ live: driveEnabled() && driveConfigured() });
+  // Answer per request, never from a copy baked in at build time.
+  await connection();
+  return Response.json({ live: driveConfigured() && (await driveAllowed()) });
 }

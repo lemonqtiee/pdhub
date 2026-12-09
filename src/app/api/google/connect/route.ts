@@ -1,10 +1,10 @@
 import { randomBytes } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { connectEnabled } from "@/lib/drive";
+import { canConnect } from "@/lib/drive";
 
 /** Starts the one-time Google sign-in as the Drive folder's owner. */
 export async function GET(req: NextRequest) {
-  if (!connectEnabled()) return new Response("Connecting Drive is disabled on this site.", { status: 403 });
+  if (!(await canConnect())) return new Response("Connecting Drive is disabled on this site.", { status: 403 });
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) return new Response("GOOGLE_CLIENT_ID is not set.", { status: 500 });
 

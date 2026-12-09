@@ -1,5 +1,7 @@
 // Server-only Google Drive access. Never import this from a client component.
 import { FOLDER_MIME, isDriveId, toItem, type GoogleFile } from "./driveMap";
+import { getSessionUser } from "./session";
+import { authConfigured } from "./supabase/env";
 import type { DriveItem } from "./types";
 
 const API = "https://www.googleapis.com/drive/v3";
@@ -18,9 +20,20 @@ const env = () => ({
   root: process.env.GOOGLE_DRIVE_FOLDER_ID,
 });
 
-/** Drive is switched on locally, and on the deployed site only when DRIVE_ENABLED=true (after real logins exist). */
-export const driveEnabled = () => process.env.NODE_ENV !== "production" || process.env.DRIVE_ENABLED === "true";
-export const connectEnabled = () => process.env.NODE_ENV !== "production" || process.env.ALLOW_DRIVE_CONNECT === "true";
+/**
+ * Who may use Drive. With real logins (Supabase configured), any signed-in person may.
+ * Without logins the app is a prototype: Drive works locally, and on the deployed site only when DRIVE_ENABLED=true.
+ */
+export async function driveAllowed(): Promise<boolean> {
+  if (authConfigured()) return !!(await getSessionUser());
+  return process.env.NODE_ENV !== "production" || process.env.DRIVE_ENABLED === "true";
+}
+
+/** Who may run the one-time Google sign-in that connects Drive: admins, or anyone locally in prototype mode. */
+export async function canConnect(): Promise<boolean> {
+  if (authConfigured()) return (await getSessionUser())?.role === "admin";
+  return process.env.NODE_ENV !== "production" || process.env.ALLOW_DRIVE_CONNECT === "true";
+}
 
 export const driveConfigured = () => {
   const e = env();

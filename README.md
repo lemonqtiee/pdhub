@@ -2,7 +2,9 @@
 
 Web app for the Programmers' Den school organization: shared resources, officer schedules, event deployment and finance.
 
-**Status: phase 1 (prototype).** The full interface works with sample data held in memory. Nothing is saved on refresh and there are no real logins yet. See the roadmap below.
+**Status:** the app runs in two modes.
+- **Prototype mode** (no Supabase settings): sample data in memory, a role switcher, nothing saved on refresh.
+- **Live mode** (Supabase settings present): real logins, a real database with role-based access, and an admin-only Members screen.
 
 ## Run it
 
@@ -36,14 +38,40 @@ Environment variables will be needed from phase 2. Copy `.env.example` and add t
 
 ```
 src/app/(app)/        one route per screen: resources, officers, deployment, finance
-src/components/       AppProvider (prototype data layer), Shell (sidebar and role switcher), views/
+src/components/       DemoProvider, DbProvider, Shell (sidebar and account), views/
+src/proxy.ts          sends signed-out visitors to /login (live mode)
+supabase/migrations/  database schema and access rules
 src/lib/availability  overlap rule that decides who is free (tested)
 src/lib/finance       balances and entry validation (tested)
 src/lib/access        which role can open which screen
 src/lib/seed          sample data
 ```
 
-`AppProvider` is the only place that holds data. In phase 2 its actions become server calls; the screens should not need to change.
+`DemoProvider` (sample data) and `DbProvider` (Supabase) both implement the same interface in `components/context.ts`, so the screens do not care which one is active.
+
+## Real logins and database (Supabase)
+
+1. Create a free project at supabase.com.
+2. **SQL Editor > New query**, paste all of `supabase/migrations/0001_init.sql` and run it. It creates the tables and the access rules.
+   The first admin is `progdenofficial@gmail.com` (see `bootstrap_admin_email()` in that file; change it before running if needed).
+3. **Authentication > Sign In / Providers > Email**: turn **off** "Allow new users to sign up" and turn **off** "Confirm email". Only admins create logins.
+4. **Authentication > Users > Add user > Create new user**: add `progdenofficial@gmail.com` with a password and tick **Auto Confirm User**. This is the first admin login.
+5. **Project Settings > API**: copy the project URL, the `anon` public key and the `service_role` key into `.env.local` (and the same names into Vercel):
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+   The service role key bypasses all access rules. Never put it in code, chat or GitHub.
+6. Restart `npm run dev` (or redeploy on Vercel) and sign in.
+
+Roles and what the database enforces:
+
+| Role | Officers, schedules, deployments | Finance entries | Resources (Drive) | Members |
+|---|---|---|---|---|
+| admin | read and write | none | yes | manage |
+| finance | none | read and add | yes | none |
+| officer | none | none | yes | none |
+
+Finance entries cannot be edited or deleted once added. Admins add people on the Members screen: they pick a role and a first password, then pass the password on. People can change it from the sidebar.
+
+With logins on, Google Drive works for any signed-in person, and only admins can run `/api/google/connect`. Add the deployed site's `/api/google/callback` address to the Google OAuth client before connecting Drive there.
 
 ## Google Drive (Resources)
 
@@ -57,12 +85,12 @@ Notes:
 - The app can only touch the configured folder and what is inside it. Delete moves items to the Drive trash.
 - Uploads go from the browser straight to Google, so Vercel's request size limit does not apply.
 - While the OAuth consent screen is in **Testing**, Google expires the token after 7 days. Reconnect, or publish the app once the site has a home page and privacy policy.
-- **Drive stays off on the deployed site** until you set `DRIVE_ENABLED=true`, because the app has no logins yet and anyone could otherwise change the files. Add sign-in first. To connect on the deployed site, set `ALLOW_DRIVE_CONNECT=true` temporarily and add the site's `/api/google/callback` address to the OAuth client.
+- **In prototype mode (no logins) Drive stays off on the deployed site** unless you set `DRIVE_ENABLED=true`, because anyone could otherwise change the files. With Supabase logins on, only signed-in people can use it.
 
 ## Roadmap
 
 1. **Prototype (done):** all four screens, role previews, tests for the schedule and money rules.
-2. **Real data and logins:** Postgres (Supabase suggested) with Google sign-in on the school domain and roles per user. Finance rows must be hidden by the database itself (row-level security), not just by the interface.
+2. **Real data and logins (built):** Supabase with email and password logins, roles, and row-level security. Google sign-in can replace passwords later once the Google app is published.
 3. **COR reading:** extract the text from the PDF, parse the schedule table with fixed rules, and keep the check screen so a person confirms every schedule. Needs one redacted sample COR. Scanned PDFs would need OCR. Keep only the parsed schedule if possible (Data Privacy Act).
 4. **Resources on Google Drive:** connected (see above). Still to do: turn it on for the deployed site after logins, and a nightly backup copy to a separate account.
 5. **Finance extras:** categories, receipts, export, more accounts.

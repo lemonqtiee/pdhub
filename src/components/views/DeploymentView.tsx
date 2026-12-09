@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { clash, isFree, overlaps, rank } from "@/lib/availability";
 import { DAYS, HOURS, fa, fmt, fs, windowLabel } from "@/lib/time";
-import { useApp } from "../AppProvider";
+import { useApp } from "../context";
 import { Icon } from "../Icon";
 import { Avatar, Empty, Field, PageHeader, Seg } from "../ui";
 
@@ -85,7 +85,7 @@ export function DeploymentView() {
               <div className="bact">
                 {isF ? (
                   <button className={`btn sm ${isDeployed(o.id) ? "ok" : "pri"}`} aria-pressed={isDeployed(o.id)}
-                    onClick={() => { const now = toggleDeploy({ oid: o.id, name: o.name, w, ev }); if (now) toast(`${o.name} deployed`); }}>
+                    onClick={() => { const now = toggleDeploy({ oid: o.id, name: o.name, w, ev, day, st, en }); if (now) toast(`${o.name} deployed`); }}>
                     {isDeployed(o.id) && <Icon name="check" size={16} stroke={2.2} />}{isDeployed(o.id) ? "Deployed" : "Deploy"}
                   </button>
                 ) : hit ? (
