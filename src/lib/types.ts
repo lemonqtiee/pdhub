@@ -1,0 +1,53 @@
+export type Role = "admin" | "officer" | "finance";
+export type AccountId = "cash" | "bank" | "gcash";
+
+/** A class meeting read from a COR. d = 0..5 (Mon..Sat), s/e = whole hours (24h clock). */
+export interface ClassMeeting {
+  d: number;
+  s: number;
+  e: number;
+  c: string;
+}
+
+export interface Officer {
+  id: number;
+  name: string;
+  role: string;
+  program: string;
+  /** File name of the uploaded COR, or null when none is on file. */
+  cor: string | null;
+  sched: ClassMeeting[];
+}
+
+export interface DriveItem {
+  id: number;
+  parent: number | null;
+  type: "folder" | "file";
+  name: string;
+  ext?: string;
+  size?: string;
+  tint?: string;
+  ink?: string;
+  img?: string | null;
+  date: string;
+}
+
+export type TxnType = "in" | "out" | "transfer";
+
+export interface Txn {
+  date: string;
+  desc: string;
+  type: TxnType;
+  acct?: AccountId;
+  from?: AccountId;
+  to?: AccountId;
+  amt: number;
+}
+
+export interface Deployment {
+  oid: number;
+  name: string;
+  /** Human label of the window, e.g. "Tue 9 AM to 11 AM". */
+  w: string;
+  ev: string;
+}
