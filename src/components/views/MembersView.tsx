@@ -9,7 +9,7 @@ import { Avatar, Empty, Field, PageHeader } from "../ui";
 interface Member { id: string; email: string; name: string; role: Role; created_at: string }
 
 const ROLE_HELP: Record<Role, string> = {
-  admin: "Manages officers, schedules, deployment and members. Cannot see finance.",
+  admin: "Manages officers, schedules, deployment and members. Can view finance but not record entries.",
   officer: "Can use Resources only.",
   finance: "Can use Resources and record finance entries.",
 };

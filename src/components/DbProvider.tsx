@@ -49,7 +49,7 @@ export function DbProvider({ user, children }: { user: SessionUser; children: Re
         return off ? [{ id: r.id, oid: r.officer_id, name: off.name, w: windowLabel(r.day, r.start_hour, r.end_hour), ev: r.event_name, day: r.day, st: r.start_hour, en: r.end_hour }] : [];
       }));
     }
-    if (role === "finance") {
+    if (role === "finance" || role === "admin") {
       const t = await sb.from("txns").select("entry_date,description,type,account,from_account,to_account,amount").order("entry_date").order("id");
       if (t.error) { toast(`Could not load data: ${t.error.message}`); return; }
       setTxns((t.data as TxnRow[]).map((r) => ({

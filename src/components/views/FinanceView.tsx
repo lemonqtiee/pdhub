@@ -18,7 +18,9 @@ const Pill = ({ id }: { id: AccountId }) => {
 };
 
 export function FinanceView() {
-  const { role, setRole, txns, addTxn, toast } = useApp();
+  const { role, txns, addTxn, toast } = useApp();
+  // Admins can look at the books. Only the finance role records entries.
+  const canRecord = role === "finance";
   const [filter, setFilter] = useState<AccountId | "all">("all");
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<TxnType>("in");
@@ -36,16 +38,15 @@ export function FinanceView() {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // Finance numbers are only shown to the finance role. In the real system this is enforced on the server.
-  if (role !== "finance") {
+  // Finance numbers are shown to finance and admins. In the real system the database enforces this too.
+  if (role !== "finance" && role !== "admin") {
     return (
       <div className="page enter">
         <header className="ph"><div><h2>Finance</h2><p>The organization’s money, kept apart from everything else.</p></div></header>
         <section className="card lock">
           <span className="ring"><Icon name="lock" size={26} stroke={1.8} /></span>
           <h3>Only the finance team can open this</h3>
-          <p className="mut">Balances and transactions are visible to the Treasurer and finance committee. Admins and other officers never see these numbers.</p>
-          {role === "admin" && <button className="btn pri" onClick={() => setRole("finance")}>Preview as Finance</button>}
+          <p className="mut">Balances and transactions are visible to the finance team and admins.</p>
         </section>
       </div>
     );
@@ -86,7 +87,7 @@ export function FinanceView() {
     <div className="page enter">
       <header className="ph">
         <div><h2>Finance</h2><p>Where the organization’s money is kept: cash, bank and GCash.</p></div>
-        <div className="tools"><button className="btn pri" onClick={() => { setErr(""); setOpen(true); }}><Icon name="plus" size={18} stroke={2} />Record entry</button></div>
+        <div className="tools">{canRecord ? <button className="btn pri" onClick={() => { setErr(""); setOpen(true); }}><Icon name="plus" size={18} stroke={2} />Record entry</button> : <span className="tag">View only</span>}</div>
       </header>
 
       <section className="card">
@@ -127,7 +128,7 @@ export function FinanceView() {
             items={[{ id: "all", label: "All accounts" }, ...ACCOUNTS.map((a) => ({ id: a.id, label: a.name }))]} />
         </div>
         <div className="scroll"><div style={{ minWidth: 520 }}>
-          {groups.length === 0 && <Empty title="No entries yet">Record the first one with the button above.</Empty>}
+          {groups.length === 0 && <Empty title="No entries yet">{canRecord ? "Record the first one with the button above." : "The finance team has not recorded any entries."}</Empty>}
           {groups.map((g) => {
             const net = g.rows.reduce((n, t) => (t.type === "in" ? n + t.amt : t.type === "out" ? n - t.amt : n), 0);
             return (
@@ -153,7 +154,7 @@ export function FinanceView() {
         </div></div>
       </section>
 
-      {open && (
+      {open && canRecord && (
         <div className="scrim right" onClick={() => setOpen(false)}>
           <form className="drawer" role="dialog" aria-modal="true" aria-labelledby="dt" onSubmit={submit} onClick={(e) => e.stopPropagation()}>
             <div className="dh"><h3 id="dt">Record an entry</h3><button type="button" className="ib" aria-label="Close" onClick={() => setOpen(false)}><Icon name="x" size={18} stroke={2} /></button></div>

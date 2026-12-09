@@ -2,7 +2,7 @@
 -- Run once in Supabase: SQL Editor > New query > paste this whole file > Run.
 --
 -- Roles: admin, officer, finance.
---   admin   manages officers, schedules, deployments and members. Can NOT read finance rows.
+--   admin   manages officers, schedules, deployments and members. Can READ finance rows but not add them.
 --   finance reads and records finance entries.
 --   officer uses Resources only (files live in Google Drive, not here).
 -- Access is enforced here with row-level security, not just in the interface.
@@ -143,9 +143,9 @@ drop policy if exists deployments_admin on public.deployments;
 create policy deployments_admin on public.deployments for all to authenticated
   using (public.app_role() = 'admin') with check (public.app_role() = 'admin');
 
--- Finance: only the finance role can read or add entries. Admins get nothing. Entries cannot be edited or deleted.
+-- Finance: finance and admins can read entries; only finance can add them. Entries cannot be edited or deleted.
 drop policy if exists txns_read on public.txns;
-create policy txns_read on public.txns for select to authenticated using (public.app_role() = 'finance');
+create policy txns_read on public.txns for select to authenticated using (public.app_role() in ('finance', 'admin'));
 drop policy if exists txns_insert on public.txns;
 create policy txns_insert on public.txns for insert to authenticated with check (public.app_role() = 'finance');
 

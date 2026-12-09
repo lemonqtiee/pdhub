@@ -10,7 +10,7 @@ export const NAV: { id: ViewId; label: string }[] = [
   { id: "members", label: "Members" },
 ];
 
-/** Which screens each role can open. Admins see Finance only as a locked screen. Members exists only with real logins. */
+/** Which screens each role can open. Admins can view Finance (read only). Members exists only with real logins. */
 export const ACCESS: Record<Role, ViewId[]> = {
   admin: ["resources", "officers", "deployment", "finance", "members"],
   officer: ["resources"],

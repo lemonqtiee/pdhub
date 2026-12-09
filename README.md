@@ -20,7 +20,7 @@ Use "Preview as" in the sidebar to switch between Admin, Officer and Finance.
 
 | Role | Can open |
 |---|---|
-| Admin | Resources, Officers, Deployment. Finance shows a locked screen. |
+| Admin | Resources, Officers, Deployment, Finance (view only), Members. |
 | Officer | Resources |
 | Finance | Resources, Finance |
 
@@ -65,11 +65,11 @@ Roles and what the database enforces:
 
 | Role | Officers, schedules, deployments | Finance entries | Resources (Drive) | Members |
 |---|---|---|---|---|
-| admin | read and write | none | yes | manage |
+| admin | read and write | read only | yes | manage |
 | finance | none | read and add | yes | none |
 | officer | none | none | yes | none |
 
-Finance entries cannot be edited or deleted once added. Admins add people on the Members screen: they pick a role and a first password, then pass the password on. People can change it from the sidebar.
+Admins can view finance entries but only the finance role can add them. Entries cannot be edited or deleted once added. Admins add people on the Members screen: they pick a role and a first password, then pass the password on. People can change it from the sidebar.
 
 With logins on, Google Drive works for any signed-in person, and only admins can run `/api/google/connect`. Add the deployed site's `/api/google/callback` address to the Google OAuth client before connecting Drive there.
 

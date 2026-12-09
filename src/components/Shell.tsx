@@ -72,9 +72,6 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link key={n.id} href={`/${n.id}`} className="nv" aria-current={current === n.id ? "page" : undefined}>
               <Icon name={n.id} />
               <span>{n.label}</span>
-              {role === "admin" && n.id === "finance" && (
-                <span className="lk" title="Finance team only"><Icon name="lock" size={15} stroke={2} /></span>
-              )}
             </Link>
           ))}
         </nav>
