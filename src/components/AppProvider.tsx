@@ -16,10 +16,10 @@ interface AppState {
   toastMsg: string | null;
 
   items: DriveItem[];
-  addFiles: (files: File[], parent: number | null) => void;
-  addFolder: (name: string, parent: number | null) => void;
-  renameItem: (id: number, name: string) => void;
-  deleteItem: (id: number) => void;
+  addFiles: (files: File[], parent: string | null) => void;
+  addFolder: (name: string, parent: string | null) => void;
+  renameItem: (id: string, name: string) => void;
+  deleteItem: (id: string) => void;
 
   officers: Officer[];
   saveSchedule: (officerId: number, file: string, classes: ClassMeeting[]) => void;
@@ -71,24 +71,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     timer.current = setTimeout(() => setToastMsg(null), 2400);
   }, []);
 
-  const addFiles = (files: File[], parent: number | null) =>
+  const addFiles = (files: File[], parent: string | null) =>
     setItems((cur) => [
       ...cur,
       ...files.map<DriveItem>((f) => ({
-        id: ++nextId.current, parent, type: "file", name: f.name,
+        id: String(++nextId.current), parent, type: "file", name: f.name,
         ext: (f.name.includes(".") ? f.name.split(".").pop()! : "FILE").toUpperCase().slice(0, 5),
         size: sizeText(f.size), tint: "#E6EAE5", ink: "#1A211D",
         img: f.type.startsWith("image/") ? URL.createObjectURL(f) : null, date: "Dec 2026",
       })),
     ]);
 
-  const addFolder = (name: string, parent: number | null) =>
-    setItems((cur) => [...cur, { id: ++nextId.current, parent, type: "folder", name, date: "Dec 2026" }]);
+  const addFolder = (name: string, parent: string | null) =>
+    setItems((cur) => [...cur, { id: String(++nextId.current), parent, type: "folder", name, date: "Dec 2026" }]);
 
-  const renameItem = (id: number, name: string) =>
+  const renameItem = (id: string, name: string) =>
     setItems((cur) => cur.map((i) => (i.id === id ? { ...i, name } : i)));
 
-  const deleteItem = (id: number) =>
+  const deleteItem = (id: string) =>
     setItems((cur) => {
       const gone = new Set([id]);
       let grew = true;

@@ -26,9 +26,9 @@ export const SEED_OFFICERS: Officer[] = [
   off(8, "Dan Ocampo", "Events Head", "BS Civil Engineering, 4th year", 0, null),
 ];
 
-const fd = (id: number, parent: number | null, name: string): DriveItem => ({ id, parent, type: "folder", name, date: "Nov 2026" });
+const fd = (id: number, parent: number | null, name: string): DriveItem => ({ id: String(id), parent: parent === null ? null : String(parent), type: "folder", name, date: "Nov 2026" });
 const fl = (id: number, parent: number, name: string, ext: string, size: string, tint: string, ink: string): DriveItem =>
-  ({ id, parent, type: "file", name, ext, size, tint, ink, img: null, date: "Nov 2026" });
+  ({ id: String(id), parent: String(parent), type: "file", name, ext, size, tint, ink, img: null, date: "Nov 2026" });
 
 export const SEED_ITEMS: DriveItem[] = [
   fd(1, null, "Logos"), fd(2, null, "Event Photos"), fd(3, null, "Pubmat Templates"), fd(4, null, "Brand & Fonts"),

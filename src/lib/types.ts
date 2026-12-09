@@ -20,8 +20,8 @@ export interface Officer {
 }
 
 export interface DriveItem {
-  id: number;
-  parent: number | null;
+  id: string;
+  parent: string | null;
   type: "folder" | "file";
   name: string;
   ext?: string;
@@ -29,6 +29,8 @@ export interface DriveItem {
   tint?: string;
   ink?: string;
   img?: string | null;
+  /** Opens the item in Google Drive (live mode only). */
+  link?: string;
   date: string;
 }
 
