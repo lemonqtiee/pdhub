@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 const AVC: [string, string][] = [
@@ -5,8 +6,21 @@ const AVC: [string, string][] = [
   ["#CBE6DE", "#014A3A"], ["#EAEECB", "#4A5200"], ["#DDE2DC", "#1A211D"],
 ];
 
-export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+/** Profile photos, by login email. Anyone not listed gets their initials. Files live in public/avatars. */
+const PHOTOS: Record<string, string> = {
+  "progdenofficial@gmail.com": "/avatars/admin.jpg",
+};
+export const photoFor = (email?: string | null) => (email ? PHOTOS[email.toLowerCase()] : undefined);
+
+export function Avatar({ name, size = 36, photo }: { name: string; size?: number; photo?: string }) {
   const [bg, fg] = AVC[[...name].reduce((n, x) => n + x.charCodeAt(0), 0) % AVC.length];
+  if (photo) {
+    return (
+      <span className="av" aria-hidden="true" style={{ width: size, height: size, overflow: "hidden", background: bg }}>
+        <Image src={photo} alt="" width={size * 2} height={size * 2} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 25%" }} />
+      </span>
+    );
+  }
   return (
     <span className="av" aria-hidden="true"
       style={{ width: size, height: size, background: bg, color: fg, fontSize: Math.round(size * 0.38) }}>

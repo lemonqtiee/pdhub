@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { Role } from "@/lib/types";
 import { useApp } from "../context";
 import { Icon } from "../Icon";
-import { Avatar, Empty, Field, PageHeader } from "../ui";
+import { Avatar, Empty, Field, PageHeader, photoFor } from "../ui";
 
 interface Member { id: string; email: string; name: string; role: Role; created_at: string }
 
@@ -111,7 +111,7 @@ export function MembersView() {
             {members.map((m) => (
               <div key={m.id} className="li" style={{ padding: "12px 10px", flexWrap: "wrap" }}>
                 <span style={{ display: "flex", gap: 12, alignItems: "center", minWidth: 0 }}>
-                  <Avatar name={m.name || m.email} size={40} />
+                  <Avatar name={m.name || m.email} size={40} photo={photoFor(m.email)} />
                   <span style={{ minWidth: 0 }}><b style={{ display: "block" }}>{m.name || m.email}{m.id === me && " (you)"}</b><span className="fnt">{m.email}</span></span>
                 </span>
                 <span style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>

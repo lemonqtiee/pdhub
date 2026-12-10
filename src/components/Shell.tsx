@@ -8,7 +8,7 @@ import { ACCESS, NAV, ROLES, type ViewId } from "@/lib/access";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { useApp } from "./context";
 import { Icon } from "./Icon";
-import { Avatar, Field } from "./ui";
+import { Avatar, Field, photoFor } from "./ui";
 
 const ROLE_LABEL = { admin: "Admin", officer: "Officer", finance: "Finance" } as const;
 
@@ -84,7 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <span>Preview as</span>
             {ROLES.map((r) => (
               <button key={r.id} className="rb" aria-pressed={role === r.id} onClick={() => setRole(r.id)}>
-                <Avatar name={r.label} size={30} />
+                <Avatar name={r.label} size={30} photo={r.id === "admin" ? photoFor("progdenofficial@gmail.com") : undefined} />
                 <span><b>{r.label}</b></span>
               </button>
             ))}
@@ -93,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
         ) : (
           <div className="who-sw" role="group" aria-label="Account">
             <div className="me">
-              <Avatar name={user?.name || user?.email || "?"} size={36} />
+              <Avatar name={user?.name || user?.email || "?"} size={36} photo={photoFor(user?.email)} />
               <span style={{ minWidth: 0 }}>
                 <b>{user?.name || user?.email}</b>
                 <em>{ROLE_LABEL[role]}</em>
