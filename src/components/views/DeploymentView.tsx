@@ -30,6 +30,18 @@ export function DeploymentView() {
   };
   const win = <div className="win" style={{ left: `${((st - 7) / 12) * 100}%`, width: `${((en - st) / 12) * 100}%` }} />;
 
+  /** The Deploy button, or the reason this officer cannot be deployed. Shared by the board and the phone cards. */
+  const action = ({ o, free: isF, hit }: (typeof rows)[number]) => isF ? (
+    <button className={`btn sm ${isDeployed(o.id) ? "ok" : "pri"}`} aria-pressed={isDeployed(o.id)}
+      onClick={() => { const now = toggleDeploy({ oid: o.id, name: o.name, w, ev, day, st, en }); if (now) toast(`${o.name} deployed`); }}>
+      {isDeployed(o.id) && <Icon name="check" size={16} stroke={2.2} />}{isDeployed(o.id) ? "Deployed" : "Deploy"}
+    </button>
+  ) : hit ? (
+    <><span className="why">In class</span><span className="fnt">{hit.c}, {faMin(hit.s)} to {faMin(hit.e)}</span></>
+  ) : (
+    <><span className="fnt">Availability unknown</span><Link href="/officers" className="btn sm ghost" style={{ height: 28, padding: "0 6px", color: "var(--g2)" }}>Add COR</Link></>
+  );
+
   return (
     <div className="page enter">
       <PageHeader title="Deployment" sub="Set the event window and see which officers are free, based on their class schedules." />
@@ -70,7 +82,7 @@ export function DeploymentView() {
             </div>
             <div />
           </div>
-          {rows.map(({ o, free: isF, hit }, n) => (
+          {rows.map((row, n) => { const { o } = row; return (
             <div className="brow" key={o.id}>
               <div className="bwho"><Avatar name={o.name} size={34} /><span style={{ minWidth: 0 }}><b>{o.name}</b><small>{o.role}</small></span></div>
               {o.cor ? (
@@ -85,20 +97,9 @@ export function DeploymentView() {
                   })}
                 </div>
               ) : <div className="trk unk">No schedule on file</div>}
-              <div className="bact">
-                {isF ? (
-                  <button className={`btn sm ${isDeployed(o.id) ? "ok" : "pri"}`} aria-pressed={isDeployed(o.id)}
-                    onClick={() => { const now = toggleDeploy({ oid: o.id, name: o.name, w, ev, day, st, en }); if (now) toast(`${o.name} deployed`); }}>
-                    {isDeployed(o.id) && <Icon name="check" size={16} stroke={2.2} />}{isDeployed(o.id) ? "Deployed" : "Deploy"}
-                  </button>
-                ) : hit ? (
-                  <><span className="why">In class</span><span className="fnt">{hit.c}, {faMin(hit.s)} to {faMin(hit.e)}</span></>
-                ) : (
-                  <><span className="fnt">Availability unknown</span><Link href="/officers" className="btn sm ghost" style={{ height: 28, padding: "0 6px", color: "var(--g2)" }}>Add COR</Link></>
-                )}
-              </div>
+              <div className="bact">{action(row)}</div>
             </div>
-          ))}
+          ); })}
           <div className="bkey">
             <span><i style={{ background: "var(--ink)" }} />In class</span>
             <span><i style={{ background: "var(--amb2)" }} />Class during the window</span>
@@ -106,6 +107,31 @@ export function DeploymentView() {
             <span className="fnt">{anchor !== null ? "Now click the last hour of the window." : "Click an hour to start the window, then click the last hour."}</span>
           </div>
         </div>
+      </div>
+
+      <div className="dcards">
+        <p className="fnt dsum"><b>{rows.filter((r) => r.free).length} of {officers.length}</b> officers free. Change the window with From and To above.</p>
+        {rows.map((row) => {
+          const { o, free: isF, hit } = row;
+          const today = o.sched.filter((c) => c.d === day).sort((a, b) => a.s - b.s);
+          return (
+            <article className={`dc ${isF ? "free" : hit ? "busy" : "unk"}`} key={o.id}>
+              <div className="dc-h">
+                <Avatar name={o.name} size={38} />
+                <span className="dc-n"><b>{o.name}</b><small>{o.role}</small></span>
+                <span className={`tag ${isF ? "ok" : hit ? "warn" : ""}`}>{isF ? "Free" : hit ? "In class" : "Unknown"}</span>
+              </div>
+              {o.cor ? (
+                <div className="dc-c">
+                  {today.length ? today.map((c, i) => (
+                    <span key={i} className={`chp${overlaps(c, day, st * 60, en * 60) ? " hit" : ""}`}>{c.c}<small>{faMin(c.s)}&ndash;{faMin(c.e)}</small></span>
+                  )) : <span className="fnt">No classes on {DAYS[day]}</span>}
+                </div>
+              ) : <p className="fnt">No schedule on file</p>}
+              <div className="dc-a">{action(row)}</div>
+            </article>
+          );
+        })}
       </div>
 
       <div className="dgrid">

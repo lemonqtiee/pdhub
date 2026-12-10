@@ -390,3 +390,30 @@ main{overflow-x:clip}
 @container (max-height:62px){.tt .cl>small.rm{display:none}}
 @container (max-height:40px){.tt .cl>small{display:none}}
 @container (max-height:26px){.tt .cl>b{padding-top:2px}}
+
+/* deployment: the wide board needs about 860px of content, so narrower screens get officer cards instead */
+.dcards{display:none}
+@media(max-width:1180px){
+  .board{display:none}
+  .dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+  .dsum{grid-column:1/-1}
+}
+.dc{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--line2);border-radius:14px;padding:14px;box-shadow:var(--sh1);min-width:0}
+.dc.free{border-left-color:var(--g)}
+.dc.busy{border-left-color:var(--amb2)}
+.dc-h{display:flex;align-items:center;gap:12px}
+.dc-n{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.dc-n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-n small{font-size:13px;color:var(--faint)}
+.dc-c{display:flex;flex-wrap:wrap;gap:6px}
+.chp{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:8px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700}
+.chp small{font-size:11.5px;font-weight:600;opacity:.75}
+.chp.hit{background:var(--amb2);color:#2A1700}
+.dc-a{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.dc-a .why{color:var(--amb);font-weight:700}
+.dc-a .btn.sm{height:38px;padding:0 18px}
+@media(max-width:560px){
+  .heat{min-width:0;grid-template-columns:34px repeat(6,minmax(0,1fr));gap:2px}
+  .hc{height:28px;font-size:12px}
+  .dbar{flex-direction:column;align-items:flex-start}
+}
