@@ -239,7 +239,7 @@ select.inp{padding:0 8px}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:980px){
-  .split2,.dgrid,.total{grid-template-columns:1fr}
+  .split2,.dgrid,.total{grid-template-columns:minmax(0,1fr)}
   .total{gap:18px}
 }
 @media(max-width:860px){
@@ -323,4 +323,24 @@ body{background:radial-gradient(900px 360px at 100% 0,rgba(1,218,111,.07),transp
   .signin{grid-template-columns:1fr}
   .signin-art{padding:24px 20px 28px;gap:28px}
   .signin-art .lede-wrap{display:none}
+}
+
+/* phones: keep wide content (timetable, board) scrolling inside its card, never the page */
+.card,.board,.split2>*,.dgrid>*,.page>*{min-width:0}
+main{overflow-x:clip}
+@media(max-width:860px){
+  .card{padding:16px}
+  .olist{display:flex;gap:8px;overflow-x:auto;padding:8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .orow{flex:0 0 auto;width:auto;max-width:260px;min-height:56px;padding:8px 14px 8px 10px;border:1px solid var(--line);scroll-snap-align:start}
+  .orow[aria-pressed=true]{border-color:var(--g2)}
+  .orow .tag.ok{display:none}
+  .orow .tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ohead{align-items:flex-start}
+  .ohead>div:first-child{width:100%}
+  .ohead>div:last-child{width:100%}
+  .ohead h3{font-size:21px}
+  .ohead .btn{flex:1 1 0;padding:0 10px}
+  .ohead .ib{flex:none}
+  .tt{min-width:450px;grid-template-columns:34px repeat(6,minmax(64px,1fr))}
+  .note{margin:12px 0}
 }
