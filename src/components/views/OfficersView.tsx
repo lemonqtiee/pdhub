@@ -83,10 +83,19 @@ function ReviewForm({ review, setReview, onSave, officerName, busy }: {
           <Field id="ds" label="Section"><input id="ds" className="inp" value={review.details.section} onChange={(e) => setDetails({ section: e.target.value })} /></Field>
         </div>
       ) : review.cor && (
-        <label style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "0 0 14px", fontSize: 14 }}>
-          <input type="checkbox" checked={review.applyDetails} onChange={(e) => setReview({ ...review, applyDetails: e.target.checked })} style={{ marginTop: 4 }} />
-          <span>Also update this officer&apos;s name, program and section from the COR: <b>{review.details.name}</b>, {review.details.program || "no program"}, section {review.details.section || "none"}.</span>
-        </label>
+        <div style={{ marginBottom: 14 }}>
+          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: 14 }}>
+            <input type="checkbox" checked={review.applyDetails} onChange={(e) => setReview({ ...review, applyDetails: e.target.checked })} style={{ marginTop: 4 }} />
+            <span>Also update this officer&apos;s name, program and section from the COR. You can fix any mistakes below.</span>
+          </label>
+          {review.applyDetails && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12, marginTop: 12 }}>
+              <Field id="dn" label="Name"><input id="dn" className="inp" value={review.details.name} onChange={(e) => setDetails({ name: e.target.value })} /></Field>
+              <Field id="dp" label="Program and year"><input id="dp" className="inp" value={review.details.program} onChange={(e) => setDetails({ program: e.target.value })} /></Field>
+              <Field id="ds" label="Section"><input id="ds" className="inp" value={review.details.section} onChange={(e) => setDetails({ section: e.target.value })} /></Field>
+            </div>
+          )}
+        </div>
       )}
 
       <div className="sep">
@@ -120,7 +129,7 @@ function ReviewForm({ review, setReview, onSave, officerName, busy }: {
       </div>
       <p className="fnt" style={{ marginTop: 10 }}>The PDF itself is not saved. Only the classes above{isNew || review.applyDetails ? ", and the name, program and section," : ""} are kept.</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-        <button className="btn pri" onClick={onSave} disabled={busy || (isNew && !review.details.name.trim())}><Icon name="check" size={16} stroke={2.2} />{isNew ? "Add officer and save schedule" : "Save schedule"}</button>
+        <button className="btn pri" onClick={onSave} disabled={busy || ((isNew || review.applyDetails) && !review.details.name.trim())}><Icon name="check" size={16} stroke={2.2} />{isNew ? "Add officer and save schedule" : "Save schedule"}</button>
         <button className="btn" onClick={() => setReview({ ...review, classes: [...review.classes, { d: 0, s: 8 * 60, e: 10 * 60, c: "New class" }] })}>Add a class</button>
         <button className="btn ghost" onClick={() => setReview(null)}>Cancel</button>
       </div>
@@ -140,11 +149,12 @@ const toReview = (cor: CorResult, existing: Officer | null): Review => ({
 });
 
 export function OfficersView() {
-  const { officers, addOfficer, importOfficer, deleteOfficer, saveSchedule, toast } = useApp();
+  const { officers, addOfficer, importOfficer, updateOfficer, deleteOfficer, saveSchedule, toast } = useApp();
   const [sel, setSel] = useState<number | null>(null);
   const [review, setReview] = useState<Review | null>(null);
   const [adding, setAdding] = useState<Details | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editing, setEditing] = useState<Details | null>(null);
   const [err, setErr] = useState("");
   const [corError, setCorError] = useState<{ text: string; manual: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -174,6 +184,25 @@ export function OfficersView() {
     if (!o) return;
     setCorError(null);
     setReview({ oid: o.id, label: "Entered by hand", classes: [], details: { name: o.name, role: o.role, program: o.program, section: o.section }, applyDetails: false, warnings: [] });
+  };
+
+  /** Opens the saved classes in the same check screen, so a wrong time or subject can be fixed without the PDF. */
+  const editSchedule = () => {
+    if (!o) return;
+    setCorError(null); setEditing(null);
+    setReview({ oid: o.id, label: o.cor ?? "Entered by hand", classes: o.sched.map((c) => ({ ...c })), details: { name: o.name, role: o.role, program: o.program, section: o.section }, applyDetails: false, warnings: [] });
+  };
+
+  const submitEdit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!o || !editing) return;
+    if (!editing.name.trim()) return setErr("Enter the officer's name.");
+    setBusy(true);
+    const failed = await updateOfficer(o.id, { name: editing.name.trim(), role: editing.role.trim(), program: editing.program.trim(), section: editing.section.trim() });
+    setBusy(false);
+    if (failed) return setErr(failed);
+    setEditing(null); setErr("");
+    toast("Details saved");
   };
 
   const submitAdd = async (e: FormEvent) => {
@@ -265,7 +294,7 @@ export function OfficersView() {
         <div className="split2">
           <section className="card olist" aria-label="Officers">
             {officers.map((x) => (
-              <button key={x.id} className="orow" aria-pressed={x.id === o.id} onClick={() => { setSel(x.id); setReview(null); setConfirmDelete(false); setCorError(null); }}>
+              <button key={x.id} className="orow" aria-pressed={x.id === o.id} onClick={() => { setSel(x.id); setReview(null); setEditing(null); setConfirmDelete(false); setCorError(null); }}>
                 <Avatar name={x.name} size={40} />
                 <span className="tx"><b>{x.name}</b><small>{[x.role, x.section].filter(Boolean).join(", ")}</small></span>
                 <span className={`tag ${x.cor ? "ok" : "warn"}`}>{x.cor ? "Schedule on file" : "No COR"}</span>
@@ -279,6 +308,7 @@ export function OfficersView() {
                 <div><h3>{o.name}</h3><p className="mut">{[o.role, o.program, o.section && `Section ${o.section}`].filter(Boolean).join(", ")}</p></div>
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button className="btn" onClick={() => { setEditing({ name: o.name, role: o.role, program: o.program, section: o.section }); setErr(""); setReview(null); }}><Icon name="edit" size={16} />Edit details</button>
                 {corInput(o, o.cor ? "Replace COR" : "Upload COR", !o.cor)}
                 {confirmDelete ? (
                   <span className="confirm" style={{ borderRadius: 8 }}>
@@ -289,6 +319,19 @@ export function OfficersView() {
                 ) : <button className="ib bad" aria-label={`Remove ${o.name}`} onClick={() => setConfirmDelete(true)}><Icon name="trash" size={18} /></button>}
               </div>
             </div>
+            {editing && (
+              <form onSubmit={submitEdit} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 12, alignItems: "end", marginTop: 16 }}>
+                <Field id="en" label="Name"><input id="en" className="inp" autoFocus value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} /></Field>
+                <Field id="er" label="Position"><input id="er" className="inp" value={editing.role} onChange={(e) => setEditing({ ...editing, role: e.target.value })} /></Field>
+                <Field id="ep" label="Program and year"><input id="ep" className="inp" value={editing.program} onChange={(e) => setEditing({ ...editing, program: e.target.value })} /></Field>
+                <Field id="es" label="Section"><input id="es" className="inp" value={editing.section} onChange={(e) => setEditing({ ...editing, section: e.target.value })} /></Field>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button className="btn pri" disabled={busy}>Save details</button>
+                  <button type="button" className="btn" onClick={() => { setEditing(null); setErr(""); }}>Cancel</button>
+                </div>
+                {err && <p role="alert" className="note warn" style={{ margin: 0, gridColumn: "1/-1" }}>{err}</p>}
+              </form>
+            )}
             {reviewing && reviewing.oid === o.id ? (
               <div style={{ marginTop: 16 }}>
                 <ReviewForm review={reviewing} setReview={setReview} onSave={save} officerName={o.name} busy={busy} />
@@ -298,7 +341,7 @@ export function OfficersView() {
                 <div className={`note ${o.cor ? "" : "warn"}`}>
                   {o.cor ? `Schedule read from ${o.cor}: ${o.sched.length} class meetings a week.` : "No COR uploaded yet. Upload a PDF and this officer will appear as available in Deployment."}
                 </div>
-                {o.cor && <Timetable o={o} />}
+                {o.cor && <><button className="btn sm" onClick={editSchedule} style={{ marginBottom: 12 }}><Icon name="edit" size={15} />Edit classes</button><Timetable o={o} /></>}
               </>
             )}
           </section>

@@ -43,6 +43,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setOfficers((cur) => [...cur, { id: ++nextOfficer.current, name: o.name, role: o.role, program: o.program, section: o.section, cor: label, sched: clean }]);
     return null;
   };
+  const updateOfficer = async (id: number, o: NewOfficer) => {
+    setOfficers((cur) => cur.map((x) => (x.id === id ? { ...x, ...o } : x)));
+    setRoster((cur) => cur.map((r) => (r.oid === id ? { ...r, name: o.name } : r)));
+    return null;
+  };
   const deleteOfficer = async (id: number) => {
     setOfficers((cur) => cur.filter((o) => o.id !== id));
     setRoster((cur) => cur.filter((r) => r.oid !== id));
@@ -65,7 +70,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{
       mode: "demo", ready: true, user: null, role, setRole, signOut: async () => {}, toast, toastMsg,
-      ...files, officers, addOfficer, importOfficer, deleteOfficer, saveSchedule, txns, addTxn, roster, toggleDeploy, removeDeploy,
+      ...files, officers, addOfficer, importOfficer, updateOfficer, deleteOfficer, saveSchedule, txns, addTxn, roster, toggleDeploy, removeDeploy,
     }}>
       {children}
     </Ctx.Provider>

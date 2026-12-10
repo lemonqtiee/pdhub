@@ -95,6 +95,13 @@ export function DbProvider({ user, children }: { user: SessionUser; children: Re
     return null;
   };
 
+  const updateOfficer = async (id: number, o: NewOfficer) => {
+    const { error } = await sb.from("officers").update({ name: o.name, role_title: o.role, program: o.program, section: o.section }).eq("id", id);
+    if (error) return error.message;
+    setOfficers((cur) => cur.map((x) => (x.id === id ? { ...x, ...o } : x)).sort((a, b) => a.name.localeCompare(b.name)));
+    setRoster((cur) => cur.map((r) => (r.oid === id ? { ...r, name: o.name } : r)));
+    return null;
+  };
   const deleteOfficer = async (id: number) => {
     const { error } = await sb.from("officers").delete().eq("id", id);
     if (error) return error.message;
@@ -154,7 +161,7 @@ export function DbProvider({ user, children }: { user: SessionUser; children: Re
   return (
     <Ctx.Provider value={{
       mode: "live", ready, user: { name: user.name, email: user.email }, role, setRole: () => {}, signOut, toast, toastMsg,
-      ...files, officers, addOfficer, importOfficer, deleteOfficer, saveSchedule, txns, addTxn, roster, toggleDeploy, removeDeploy,
+      ...files, officers, addOfficer, importOfficer, updateOfficer, deleteOfficer, saveSchedule, txns, addTxn, roster, toggleDeploy, removeDeploy,
     }}>
       {children}
     </Ctx.Provider>

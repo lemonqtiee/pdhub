@@ -38,6 +38,8 @@ export interface AppState {
   addOfficer: (o: NewOfficer) => Saved;
   /** Creates an officer and saves their schedule in one go (used when adding someone from their COR). */
   importOfficer: (o: NewOfficer, label: string, classes: ClassMeeting[]) => Saved;
+  /** Corrects an officer's name, position, program or section. */
+  updateOfficer: (id: number, o: NewOfficer) => Saved;
   deleteOfficer: (id: number) => Saved;
   saveSchedule: (officerId: number, label: string, classes: ClassMeeting[], details?: OfficerDetails) => Saved;
 
