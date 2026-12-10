@@ -58,9 +58,10 @@ function WeekGrid({ classes, slot }: { classes: ClassMeeting[]; slot: ReturnType
           const to = Math.min(SLOTS, Math.ceil((c.e - DAY_START_MIN) / 30));
           if (to <= 0 || from >= SLOTS) return null;
           return (
-            <div key={i} className="cl" style={{ gridColumn: c.d + 2, gridRow: `${from + 2}/${to + 2}`, ...vars(slot(c.c)) }}>
+            <div key={i} className="cl" title={[c.c, `${faMin(c.s)} to ${faMin(c.e)}`, c.room].filter(Boolean).join(", ")}
+              style={{ gridColumn: c.d + 2, gridRow: `${from + 2}/${to + 2}`, ...vars(slot(c.c)) }}>
               <b>{c.c}</b>
-              <small>{faMin(c.s)} to {faMin(c.e)}</small>
+              <small>{faMin(c.s)}&ndash;{faMin(c.e)}</small>
               {c.room && <small className="rm">{c.room}</small>}
             </div>
           );

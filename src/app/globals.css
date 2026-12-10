@@ -379,3 +379,14 @@ main{overflow-x:clip}
 .legend li{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .tt .cl small.rm{font-weight:700;opacity:.95;margin-top:1px}
+
+/* schedule blocks: text scales with the block, and extra lines drop away when a block is too short */
+.tt{--row:clamp(22px,1.2vw + 14px,28px);grid-template-rows:30px repeat(24,var(--row))}
+.tt .cl{container-type:size;padding:0;gap:0;justify-content:flex-start}
+.tt .cl>*{padding:0 clamp(4px,7cqw,8px)}
+.tt .cl>b{display:block;padding-top:clamp(3px,4cqh,5px);font-size:clamp(12px,15cqw,14px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .cl>small{display:block;font-size:clamp(11px,13.5cqw,12.5px);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt .cl>small.rm{font-weight:700}
+@container (max-height:62px){.tt .cl>small.rm{display:none}}
+@container (max-height:40px){.tt .cl>small{display:none}}
+@container (max-height:26px){.tt .cl>b{padding-top:2px}}
