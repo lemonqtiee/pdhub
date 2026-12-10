@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   const signedIn = !!data?.claims?.sub;
   const path = request.nextUrl.pathname;
 
-  if (!signedIn && path !== "/login" && path !== "/privacy") {
+  if (!signedIn && path !== "/login" && path !== "/privacy" && path !== "/") {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
