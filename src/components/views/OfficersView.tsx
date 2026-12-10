@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import type { CorResult } from "@/lib/cor/parse";
 import { sameName } from "@/lib/cor/parse";
-import { DAYS, DAY_START_MIN, HOURS, fa, faMin, fmtMin, halfHours } from "@/lib/time";
+import { DAYS, fmtMin, halfHours } from "@/lib/time";
 import type { ClassMeeting, Officer } from "@/lib/types";
 import { useApp } from "../context";
 import { Icon } from "../Icon";
 import { Avatar, Field, PageHeader } from "../ui";
+import { Schedule } from "./Schedule";
 
 /** A class row in the check screen. Title and room come from the COR and are only shown, not saved. */
 type Row = ClassMeeting & { title?: string; room?: string };
@@ -23,36 +24,6 @@ interface Review {
   /** Existing officer only: also update their name, program and section from the COR. */
   applyDetails: boolean;
   warnings: string[];
-}
-
-const SLOTS = 24; // half-hour rows from 7 AM to 7 PM
-
-function Timetable({ o }: { o: Officer }) {
-  const cells: ReactNode[] = [];
-  for (let r = 0; r < SLOTS; r++) {
-    const onHour = r % 2 === 0;
-    if (onHour) cells.push(<span key={`l${r}`} className="hl" style={{ gridRow: r + 2 }}>{fa(HOURS[r / 2])}</span>);
-    DAYS.forEach((_, d) => cells.push(<span key={`${r}-${d}`} className={`tc${onHour ? " h" : ""}`} style={{ gridColumn: d + 2, gridRow: r + 2 }} />));
-  }
-  return (
-    <div className="scroll">
-      <div className="tt">
-        <span />
-        {DAYS.map((d) => <span key={d} className="dh2">{d}</span>)}
-        {cells}
-        {o.sched.map((c, i) => {
-          const from = Math.max(0, Math.floor((c.s - DAY_START_MIN) / 30));
-          const to = Math.min(SLOTS, Math.ceil((c.e - DAY_START_MIN) / 30));
-          if (to <= 0 || from >= SLOTS) return null;
-          return (
-            <div key={i} className="cl" style={{ gridColumn: c.d + 2, gridRow: `${from + 2}/${to + 2}` }}>
-              {c.c}<small>{faMin(c.s)} to {faMin(c.e)}</small>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
 }
 
 function ReviewForm({ review, setReview, onSave, officerName, busy }: {
@@ -341,7 +312,7 @@ export function OfficersView() {
                 <div className={`note ${o.cor ? "" : "warn"}`}>
                   {o.cor ? `Schedule read from ${o.cor}: ${o.sched.length} class meetings a week.` : "No COR uploaded yet. Upload a PDF and this officer will appear as available in Deployment."}
                 </div>
-                {o.cor && <><button className="btn sm" onClick={editSchedule} style={{ marginBottom: 12 }}><Icon name="edit" size={15} />Edit classes</button><Timetable o={o} /></>}
+                {o.cor && <><button className="btn sm" onClick={editSchedule} style={{ marginBottom: 12 }}><Icon name="edit" size={15} />Edit classes</button><Schedule o={o} /></>}
               </>
             )}
           </section>
