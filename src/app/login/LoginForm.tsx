@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Field } from "@/components/ui";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -46,7 +47,7 @@ export function LoginForm() {
         </Field>
         {err && <p role="alert" className="note warn" style={{ margin: 0 }}>{err}</p>}
         <button className="btn pri" style={{ height: 44 }} disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
-        <p className="fnt">Forgot your password? Ask an admin to reset it.</p>
+        <p className="fnt">Forgot your password? Ask an admin to reset it. <Link href="/privacy" style={{ color: "var(--g2)" }}>Privacy policy</Link></p>
       </form>
     </main>
   );
