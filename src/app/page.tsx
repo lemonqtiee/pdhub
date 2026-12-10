@@ -1,60 +1,102 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/Icon";
+import { SiteBar, SiteFooter } from "@/components/SiteChrome";
+import "./site.css";
 
-const FEATURES = [
-  { t: "Resources", d: "One shared Google Drive folder for the organization's files, with upload, rename and delete from the browser." },
-  { t: "Officers", d: "Each officer's class schedule, read from their Certificate of Registration, so everyone can see who is free and when." },
-  { t: "Deployment", d: "Plan which officers cover which event and time, with clashes with classes ruled out." },
-  { t: "Finance", d: "The organization's record of money in, out and transferred. Entries can be added but never edited or deleted." },
+const FEATURES: { icon: IconName; t: string; d: string }[] = [
+  { icon: "resources", t: "Resources", d: "One shared Google Drive folder for the organization's files, with upload, rename and delete right from the browser." },
+  { icon: "officers", t: "Officers", d: "Each officer's class schedule, read from their Certificate of Registration, so everyone can see who is free and when." },
+  { icon: "deployment", t: "Deployment", d: "Plan which officers cover which event and time, with clashes against classes ruled out for you." },
+  { icon: "finance", t: "Finance", d: "A running record of money in, out and moved between accounts. Entries can be added, never edited or deleted." },
+];
+
+const ROLES = [
+  { t: "Officers", d: "Open the shared files in Resources." },
+  { t: "Finance", d: "Resources, plus record and review the organization's money." },
+  { t: "Admins", d: "Everything above, plus schedules, deployment and members. Finance is view only." },
+];
+
+// Free time as a column of blocks: [top px, height px, kind]. 42px is one hour, 7:00 to 12:00.
+const PEEK: [number, number, "" | "free" | "pick"][][] = [
+  [[0, 63, ""], [84, 42, "free"], [147, 50, ""]],
+  [[21, 84, "free"], [126, 63, ""]],
+  [[0, 42, ""], [63, 63, "pick"], [147, 50, ""]],
+  [[0, 84, "free"], [105, 84, ""]],
+  [[21, 63, ""], [105, 84, "free"]],
 ];
 
 export default function Home() {
   return (
-    <main style={{ maxWidth: 880, margin: "0 auto", padding: "40px 20px 72px" }}>
-      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ background: "var(--ink)", borderRadius: 12, padding: 6, display: "grid" }}><Image src="/logo.png" alt="" width={34} height={34} priority /></span>
-          <b style={{ font: "700 18px var(--display)", letterSpacing: "-.01em" }}>Programmers&apos; Den</b>
-        </div>
-        <Link href="/resources" className="btn pri" style={{ height: 40 }}>Sign in</Link>
-      </header>
-
-      <section style={{ marginTop: 72 }}>
-        <h1 style={{ fontSize: "clamp(34px,6vw,56px)", fontWeight: 700, letterSpacing: "-.03em", lineHeight: 1.05, maxWidth: 640 }}>
-          The workspace for our school organization.
-        </h1>
-        <p style={{ marginTop: 16, fontSize: 18, color: "var(--ink2)", maxWidth: 560 }}>
-          Programmers&apos; Den is a school organization. This site is where its officers and members keep shared files, officer schedules, event deployment and finance records in one place.
-        </p>
-        <div style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap" }}>
-          <Link href="/resources" className="btn pri" style={{ height: 44 }}>Open the workspace</Link>
-          <Link href="/privacy" className="btn" style={{ height: 44 }}>Privacy policy</Link>
-        </div>
-        <p className="fnt" style={{ marginTop: 12 }}>Access is by login only. Accounts are created by the organization&apos;s admins.</p>
-      </section>
-
-      <section style={{ marginTop: 64, display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))" }}>
-        {FEATURES.map((f) => (
-          <div key={f.t} className="card" style={{ padding: 20 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 700 }}>{f.t}</h2>
-            <p className="mut" style={{ marginTop: 6 }}>{f.d}</p>
+    <main className="site">
+      <div className="hero">
+        <SiteBar />
+        <div className="wrap hero-grid">
+          <div>
+            <span className="eyebrow"><i />Members only workspace</span>
+            <h1>Everything our org needs, <em>in one place.</em></h1>
+            <p className="lede">
+              Programmers&apos; Den is a school organization. This is where its officers and members keep shared files, officer schedules, event deployment and finance records.
+            </p>
+            <div className="cta">
+              <Link href="/resources" className="btn pri">Open the workspace <Icon name="arrow" size={18} /></Link>
+              <Link href="/privacy" className="btn">Read the privacy policy</Link>
+            </div>
+            <p className="fnt">Sign in with the login an admin gave you. Public sign-up is turned off.</p>
           </div>
-        ))}
-      </section>
 
-      <section style={{ marginTop: 48 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700 }}>How it uses Google</h2>
-        <p style={{ marginTop: 8, color: "var(--ink2)", maxWidth: 640 }}>
-          An organization admin connects one shared Google Drive folder. The site works only with files inside that folder, for signed-in members, and never reads anyone&apos;s personal Google account.
-          Details are in the <Link href="/privacy" style={{ color: "var(--g2)", fontWeight: 600 }}>privacy policy</Link>.
-        </p>
-      </section>
+          <div className="peek" aria-hidden="true">
+            <div className="peek-h"><b>Who is free</b><span>Wed 8:00 to 9:30</span></div>
+            <div className="peek-days"><span /><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span></div>
+            <div className="peek-body">
+              <div className="peek-t"><span>7</span><span>9</span><span>11</span></div>
+              {PEEK.map((col, i) => (
+                <div className="peek-col" key={i}>
+                  {col.map(([top, h, k], j) => <i key={j} className={k} style={{ top, height: h }} />)}
+                </div>
+              ))}
+            </div>
+            <div className="peek-f"><Icon name="check" size={18} />4 officers have no class at this time</div>
+          </div>
+        </div>
+      </div>
 
-      <footer className="fnt" style={{ marginTop: 56, display: "flex", gap: 16, flexWrap: "wrap" }}>
-        <span>Programmers&apos; Den</span>
-        <Link href="/privacy" style={{ color: "var(--g2)" }}>Privacy policy</Link>
-        <a href="mailto:progdenofficial@gmail.com" style={{ color: "var(--g2)" }}>progdenofficial@gmail.com</a>
-      </footer>
+      <div className="wrap">
+        <section className="s">
+          <div className="kick">What is inside</div>
+          <h2 className="big">Four tools that replace the group chat scroll.</h2>
+          <div className="feats">
+            {FEATURES.map((f) => (
+              <div className="feat" key={f.t}>
+                <span className="ico"><Icon name={f.icon} size={22} /></span>
+                <h3>{f.t}</h3>
+                <p>{f.d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="s" style={{ paddingTop: 0 }}>
+          <div className="kick">Who sees what</div>
+          <h2 className="big">Each person gets only what their role needs.</h2>
+          <div className="who">
+            {ROLES.map((r) => <div key={r.t}><b>{r.t}</b><p>{r.d}</p></div>)}
+          </div>
+        </section>
+
+        <section className="trust" aria-labelledby="g">
+          <div>
+            <h2 id="g">Careful with your data and your Google account.</h2>
+            <p>Details are in the <Link href="/privacy">privacy policy</Link>.</p>
+          </div>
+          <ul>
+            <li><Icon name="members" size={20} />Access is by login only, and the database enforces each role, not just the screens.</li>
+            <li><Icon name="doc" size={20} />A COR is read in memory and thrown away. Only the confirmed name, section and class times are kept.</li>
+            <li><Icon name="resources" size={20} />Google Drive access is limited to one shared folder. Nobody&apos;s personal Google account is read.</li>
+          </ul>
+        </section>
+      </div>
+
+      <SiteFooter />
     </main>
   );
 }
