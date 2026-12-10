@@ -315,8 +315,10 @@ body{background:radial-gradient(900px 360px at 100% 0,rgba(1,218,111,.07),transp
 .signin-form h1{font-size:30px;font-weight:700;letter-spacing:-.03em}
 .signin-form .btn.pri{height:46px;font-size:15px}
 @media(max-width:860px){
-  .navwrap .nvl,.rfoot,.me>span{display:none}
-  .me{padding:3px;background:none;border:0}
+  .navwrap .nvl,.rfoot,.me>span:not(.av){display:none}
+  .me{padding:0 0 0 4px;background:none;border:0}
+  .who-sw{align-items:center;gap:4px;padding:3px 3px 3px 5px}
+  .mea .rb b{font-size:13px;color:#DCE4DE}
   .mea{margin:0}.mea .rb{flex:none}
   .signin{grid-template-columns:1fr}
   .signin-art{padding:24px 20px 28px;gap:28px}
