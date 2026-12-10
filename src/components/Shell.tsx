@@ -67,14 +67,17 @@ export function Shell({ children }: { children: ReactNode }) {
           <Image src="/logo.png" alt="" width={38} height={38} priority />
           <div><b>Programmers&apos; Den</b></div>
         </div>
-        <nav id="nav" aria-label="Main">
-          {NAV.filter((n) => allowed.includes(n.id)).map((n) => (
-            <Link key={n.id} href={`/${n.id}`} className="nv" aria-current={current === n.id ? "page" : undefined}>
-              <Icon name={n.id} />
-              <span>{n.label}</span>
-            </Link>
-          ))}
-        </nav>
+        <div className="navwrap">
+          <span className="nvl">Workspace</span>
+          <nav id="nav" aria-label="Main">
+            {NAV.filter((n) => allowed.includes(n.id)).map((n) => (
+              <Link key={n.id} href={`/${n.id}`} className="nv" aria-current={current === n.id ? "page" : undefined}>
+                <Icon name={n.id} />
+                <span>{n.label}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
 
         {mode === "demo" ? (
           <div className="who-sw" role="group" aria-label="Preview as">
@@ -89,19 +92,30 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         ) : (
           <div className="who-sw" role="group" aria-label="Account">
-            <div className="rb" style={{ cursor: "default" }}>
-              <Avatar name={user?.name || user?.email || "?"} size={30} />
+            <div className="me">
+              <Avatar name={user?.name || user?.email || "?"} size={36} />
               <span style={{ minWidth: 0 }}>
-                <b style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user?.name || user?.email}</b>
-                <small>{ROLE_LABEL[role]}</small>
+                <b>{user?.name || user?.email}</b>
+                <em>{ROLE_LABEL[role]}</em>
               </span>
             </div>
-            <button className="rb" onClick={() => setPwOpen(true)}><span><b style={{ fontWeight: 500 }}>Change password</b></span></button>
-            <button className="rb" onClick={() => signOut()}><span><b style={{ fontWeight: 500 }}>Sign out</b></span></button>
+            <div className="mea">
+              <button className="rb" onClick={() => setPwOpen(true)}><span><b>Password</b></span></button>
+              <button className="rb" onClick={() => signOut()}><span><b>Sign out</b></span></button>
+            </div>
           </div>
         )}
+        <div className="rfoot"><Link href="/">Home</Link><Link href="/privacy">Privacy</Link></div>
       </aside>
-      <main>{ready ? children : <div className="page"><div className="card"><div className="empty"><b>Loading</b></div></div></div>}</main>
+      <main>
+        {ready ? children : (
+          <div className="page" aria-busy="true" aria-label="Loading">
+            <div className="skel" style={{ width: 220, height: 34 }} />
+            <div className="skel" style={{ width: "60%", height: 16 }} />
+            <div className="skel" style={{ height: 260, borderRadius: 14, marginTop: 8 }} />
+          </div>
+        )}
+      </main>
       <div id="toast" role="status" className={toastMsg ? "show" : ""}>{toastMsg}</div>
       {pwOpen && <ChangePassword onClose={() => setPwOpen(false)} />}
     </div>

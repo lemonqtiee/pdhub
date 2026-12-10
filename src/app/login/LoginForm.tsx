@@ -29,14 +29,19 @@ export function LoginForm() {
   };
 
   return (
-    <main style={{ display: "grid", placeItems: "center", minHeight: "100vh", padding: 20, maxWidth: "none" }}>
-      <form onSubmit={submit} className="card" style={{ width: "min(400px,100%)", display: "flex", flexDirection: "column", gap: 16, padding: 28 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ background: "var(--ink)", borderRadius: 12, padding: 6, display: "grid" }}><Image src="/logo.png" alt="" width={34} height={34} priority /></span>
-          <b style={{ font: "700 18px var(--display)", letterSpacing: "-.01em" }}>Programmers&apos; Den</b>
+    <main className="signin">
+      <div className="signin-art">
+        <div className="bd"><span><Image src="/logo.png" alt="" width={34} height={34} priority /></span>Programmers&apos; Den</div>
+        <div className="lede-wrap">
+          <h2>Welcome back to <em>the Den.</em></h2>
+          <p>Shared files, officer schedules, event deployment and finance, all in one place.</p>
         </div>
+        <small><Link href="/">Home</Link> &nbsp;·&nbsp; <Link href="/privacy">Privacy policy</Link></small>
+      </div>
+      <div className="signin-form">
+      <form onSubmit={submit}>
         <div>
-          <h1 style={{ fontSize: 28, fontWeight: 700, letterSpacing: "-.025em" }}>Sign in</h1>
+          <h1>Sign in</h1>
           <p className="mut" style={{ marginTop: 4 }}>Use the email and password an admin set up for you.</p>
         </div>
         <Field id="em" label="Email">
@@ -47,8 +52,9 @@ export function LoginForm() {
         </Field>
         {err && <p role="alert" className="note warn" style={{ margin: 0 }}>{err}</p>}
         <button className="btn pri" style={{ height: 44 }} disabled={busy}>{busy ? "Signing in" : "Sign in"}</button>
-        <p className="fnt">Forgot your password? Ask an admin to reset it. <Link href="/privacy" style={{ color: "var(--g2)" }}>Privacy policy</Link></p>
+        <p className="fnt">Forgot your password? Ask an admin to reset it.</p>
       </form>
+      </div>
     </main>
   );
 }
