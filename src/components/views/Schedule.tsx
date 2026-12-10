@@ -61,6 +61,7 @@ function WeekGrid({ classes, slot }: { classes: ClassMeeting[]; slot: ReturnType
             <div key={i} className="cl" style={{ gridColumn: c.d + 2, gridRow: `${from + 2}/${to + 2}`, ...vars(slot(c.c)) }}>
               <b>{c.c}</b>
               <small>{faMin(c.s)} to {faMin(c.e)}</small>
+              {c.room && <small className="rm">{c.room}</small>}
             </div>
           );
         })}
@@ -94,7 +95,7 @@ function DayList({ classes, slot, day, setDay }: { classes: ClassMeeting[]; slot
         {rows.map((r, i) => r.kind === "class" ? (
           <li key={i} className="dcl" style={vars(slot(r.c.c))}>
             <span className="dt"><b>{faMin(r.c.s)}</b><small>{faMin(r.c.e)}</small></span>
-            <span className="dn"><b>{r.c.c}</b><small>{hours(r.c.e - r.c.s)}{isLab(r.c.c) ? ", lab" : ""}</small></span>
+            <span className="dn"><b>{r.c.c}</b><small>{[hours(r.c.e - r.c.s), isLab(r.c.c) ? "lab" : "", r.c.room].filter(Boolean).join(", ")}</small></span>
           </li>
         ) : (
           <li key={i} className="dfree"><span className="dt"><b>{faMin(r.s)}</b><small>{faMin(r.e)}</small></span><span>Free for {hours(r.e - r.s)}</span></li>

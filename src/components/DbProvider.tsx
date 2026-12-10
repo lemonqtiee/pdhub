@@ -9,7 +9,7 @@ import { useSampleFiles } from "./useSampleFiles";
 import { useToast } from "./useToast";
 
 interface OfficerRow { id: number; name: string; role_title: string; program: string; section: string; cor_file: string | null }
-interface MeetingRow { officer_id: number; day: number; start_min: number; end_min: number; subject: string }
+interface MeetingRow { officer_id: number; day: number; start_min: number; end_min: number; subject: string; room?: string }
 interface DeployRow { id: number; event_name: string; day: number; start_hour: number; end_hour: number; officer_id: number }
 interface TxnRow { entry_date: string; description: string; type: Txn["type"]; account: AccountId | null; from_account: AccountId | null; to_account: AccountId | null; amount: number | string }
 
@@ -34,14 +34,14 @@ export function DbProvider({ user, children }: { user: SessionUser; children: Re
     if (role === "admin") {
       const [o, c, d] = await Promise.all([
         sb.from("officers").select("id,name,role_title,program,section,cor_file").order("name"),
-        sb.from("class_meetings").select("officer_id,day,start_min,end_min,subject"),
+        sb.from("class_meetings").select("*"),
         sb.from("deployments").select("id,event_name,day,start_hour,end_hour,officer_id").order("id"),
       ]);
       const err = o.error ?? c.error ?? d.error;
       if (err) { toast(`Could not load data: ${err.message}`); return; }
       const list: Officer[] = (o.data as OfficerRow[]).map((r) => ({
         id: r.id, name: r.name, role: r.role_title, program: r.program, section: r.section, cor: r.cor_file,
-        sched: (c.data as MeetingRow[]).filter((m) => m.officer_id === r.id).map((m) => ({ d: m.day, s: m.start_min, e: m.end_min, c: m.subject })),
+        sched: (c.data as MeetingRow[]).filter((m) => m.officer_id === r.id).map((m) => ({ d: m.day, s: m.start_min, e: m.end_min, c: m.subject, room: m.room ?? "" })),
       }));
       setOfficers(list);
       setRoster((d.data as DeployRow[]).flatMap((r) => {

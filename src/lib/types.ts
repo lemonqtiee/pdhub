@@ -9,6 +9,8 @@ export interface ClassMeeting {
   s: number;
   e: number;
   c: string;
+  /** Room, e.g. "ITB 305". Empty when unknown. */
+  room?: string;
 }
 
 export interface Officer {

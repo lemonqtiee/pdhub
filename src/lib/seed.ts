@@ -1,11 +1,11 @@
 import type { ClassMeeting, DriveItem, Officer, Txn } from "./types";
 
-const m = (rows: [number, number, number, string][]): ClassMeeting[] =>
-  rows.map(([d, s, e, c]) => ({ d, s: s * 60, e: e * 60, c }));
+const m = (rows: [number, number, number, string, string?][]): ClassMeeting[] =>
+  rows.map(([d, s, e, c, room]) => ({ d, s: s * 60, e: e * 60, c, room: room ?? "" }));
 
 /** Sample schedules standing in for what the COR reader will extract. */
 export const SAMPLE_SCHEDULES: ClassMeeting[][] = [
-  m([[0, 8, 10, "MATH 101"], [0, 13, 15, "PE 2"], [2, 8, 10, "MATH 101"], [2, 10, 12, "ENG 102"], [4, 9, 12, "BIO 110 Lab"]]),
+  m([[0, 8, 10, "MATH 101", "SB 204"], [0, 13, 15, "PE 2", "Gym"], [2, 8, 10, "MATH 101", "SB 204"], [2, 10, 12, "ENG 102", "HB 112"], [4, 9, 12, "BIO 110 Lab", "Sci Lab 2"]]),
   m([[1, 9, 12, "CS 120"], [1, 14, 16, "FIL 101"], [3, 9, 12, "CS 120"], [3, 13, 15, "STAT 201"], [5, 8, 11, "NSTP"]]),
   m([[0, 10, 13, "ACCT 101"], [1, 13, 16, "ECON 102"], [3, 13, 16, "ECON 102"], [4, 7, 10, "LAW 100"], [2, 15, 18, "ACCT 101"]]),
   m([[0, 7, 9, "ART 110"], [0, 9, 12, "DSGN 130"], [2, 9, 12, "DSGN 130"], [3, 14, 17, "HIST 101"], [4, 13, 15, "PE 2"]]),

@@ -10,8 +10,8 @@ import { Icon } from "../Icon";
 import { Avatar, Field, PageHeader } from "../ui";
 import { Schedule } from "./Schedule";
 
-/** A class row in the check screen. Title and room come from the COR and are only shown, not saved. */
-type Row = ClassMeeting & { title?: string; room?: string };
+/** A class row in the check screen. The title comes from the COR and is only shown, not saved. */
+type Row = ClassMeeting & { title?: string };
 interface Details { name: string; role: string; program: string; section: string }
 interface Review {
   /** The officer being updated, or null when the COR is creating a new officer. */
@@ -75,7 +75,10 @@ function ReviewForm({ review, setReview, onSave, officerName, busy }: {
           <div className="rv" key={i}>
             <Field id={`rn${i}`} label="Subject">
               <input id={`rn${i}`} className="inp" value={c.c} onChange={(e) => patch(i, { c: e.target.value })} />
-              {(c.title || c.room) && <span className="fnt">{[c.title, c.room && `Room ${c.room}`].filter(Boolean).join(", ")}</span>}
+              {c.title && <span className="fnt">{c.title}</span>}
+            </Field>
+            <Field id={`rm${i}`} label="Room">
+              <input id={`rm${i}`} className="inp" placeholder="Room" value={c.room ?? ""} onChange={(e) => patch(i, { room: e.target.value })} />
             </Field>
             <Field id={`rd${i}`} label="Day">
               <select id={`rd${i}`} className="inp" value={c.d} onChange={(e) => patch(i, { d: +e.target.value })}>
@@ -101,7 +104,7 @@ function ReviewForm({ review, setReview, onSave, officerName, busy }: {
       <p className="fnt" style={{ marginTop: 10 }}>The PDF itself is not saved. Only the classes above{isNew || review.applyDetails ? ", and the name, program and section," : ""} are kept.</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
         <button className="btn pri" onClick={onSave} disabled={busy || ((isNew || review.applyDetails) && !review.details.name.trim())}><Icon name="check" size={16} stroke={2.2} />{isNew ? "Add officer and save schedule" : "Save schedule"}</button>
-        <button className="btn" onClick={() => setReview({ ...review, classes: [...review.classes, { d: 0, s: 8 * 60, e: 10 * 60, c: "New class" }] })}>Add a class</button>
+        <button className="btn" onClick={() => setReview({ ...review, classes: [...review.classes, { d: 0, s: 8 * 60, e: 10 * 60, c: "New class", room: "" }] })}>Add a class</button>
         <button className="btn ghost" onClick={() => setReview(null)}>Cancel</button>
       </div>
     </>
@@ -190,7 +193,7 @@ export function OfficersView() {
   const save = async () => {
     if (!reviewing) return;
     setBusy(true);
-    const classes: ClassMeeting[] = reviewing.classes.map(({ d, s, e, c }) => ({ d, s, e, c }));
+    const classes: ClassMeeting[] = reviewing.classes.map(({ d, s, e, c, room }) => ({ d, s, e, c, room: (room ?? "").trim() }));
     const d = reviewing.details;
     let failed: string | null;
     if (reviewing.oid === null) {
